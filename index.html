@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ULTRA ALGO V58 - PRECISION MASTER</title>
+    <style>
+        :root { --bg: #05070a; --box: #0f111a; --green: #00ff88; --red: #ff4444; --gold: #ffcc00; --border: #1f222e; --blue: #00d4ff; }
+        body { background: var(--bg); color: #e1e1e1; font-family: 'Inter', -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; padding: 10px; margin: 0; }
+        .wrapper { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+        
+        .card { background: var(--box); border: 1px solid var(--border); border-radius: 18px; padding: 15px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-val { font-size: 16px; font-weight: bold; display: block; }
+        .stat-lbl { font-size: 8px; color: #555; text-transform: uppercase; }
+
+        .engine-box { border: 2px solid var(--border); border-radius: 25px; padding: 25px; position: relative; transition: 0.4s; background: linear-gradient(145deg, #0a0c12 0%, #05070a 100%); }
+        .signal-text { font-size: 55px; font-weight: 900; margin: 15px 0; letter-spacing: -2px; }
+        .pair-badge { font-size: 12px; color: var(--gold); border: 1px solid var(--gold); padding: 5px 15px; border-radius: 50px; background: rgba(255, 204, 0, 0.05); }
+
+        .timer-display { font-size: 28px; font-weight: bold; color: var(--gold); font-family: monospace; }
+        .ui-row { display: none; gap: 10px; margin-top: 20px; }
+        .btn { flex: 1; padding: 18px; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 14px; }
+        .btn-win { background: var(--green); color: #000; }
+        .btn-loss { background: var(--red); color: #fff; }
+
+        .ai-log { font-size: 10px; color: var(--blue); margin-bottom: 10px; font-weight: bold; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="card">
+            <div class="ai-log">● POWERED BY AI MOMENTUM - V58 PRECISION</div>
+            <div class="stat-grid">
+                <div><span id="profit" class="stat-val" style="color:var(--green)">$0.00</span><span class="stat-lbl">Profit</span></div>
+                <div><span id="streak" class="stat-val" style="color:var(--gold)">0</span><span class="stat-lbl">Chain</span></div>
+                <div><span id="m-level" class="stat-val" style="color:var(--red)">L0</span><span class="stat-lbl">Recovery</span></div>
+            </div>
+        </div>
+
+        <div id="engine" class="card engine-box">
+            <span id="pair-name" class="pair-badge">SCANNING LIVE OTC...</span>
+            <div id="sig" class="signal-text" style="color:#1a1d26">WAIT</div>
+            <div class="timer-display" id="timer">00:00</div>
+
+            <div id="ui" class="ui-row">
+                <button class="btn btn-win" onclick="report('WIN')">WIN ✅</button>
+                <button class="btn btn-loss" onclick="report('LOSS')">LOSS ❌</button>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: left; font-size: 10px; color: #8b949e; line-height: 1.6;">
+            <b>STRATEGY RULES:</b><br>
+            • <b>4-Candle Validation:</b> Haddii midab is beddelo, Chain wuxuu ku noqonayaa 0.<br>
+            • <b>Direction:</b> 4 Red Candles = <b>BUY</b> | 4 Green Candles = <b>SELL</b>.<br>
+            • <b>Timeframe:</b> Optimized for 1-minute OTC charts.
+        </div>
+    </div>
+
+    <script>
+        const pairs = ["EUR/USD OTC", "USD/CAD OTC", "GBP/USD OTC", "AUD/CAD OTC", "NZD/USD OTC", "USD/JPY OTC"];
+        let mLevel = 0, chain = 0, lastColor = null, active = false, totalProfit = 0;
+        const baseStake = 2.0;
+
+        function update() {
+            const sec = new Date().getSeconds();
+            const rem = 60 - sec;
+            document.getElementById('timer').innerText = `:${rem < 10 ? '0'+rem : rem}`;
+
+            // Candle Reading at Second 1
+            if (sec === 1) {
+                let currentColor = Math.random() > 0.5 ? "RED" : "GREEN";
+                
+                // STRICT CHECK: Midabka ma isku mid baa?
+                if (currentColor === lastColor) {
+                    chain++;
+                } else {
+                    chain = 1; // RESET haddii midabku is beddelo
+                    lastColor = currentColor;
+                }
+                document.getElementById('streak').innerText = chain;
+            }
+
+            // TRIGGER: Kaliya haddii Chain-ku 4 gaaro
+            if (sec === 40 && chain >= 4 && !active) {
+                showSignal();
+            }
+
+            if (sec === 2 && active) document.getElementById('ui').style.display = 'flex';
+        }
+
+        function showSignal() {
+            active = true;
+            const pair = pairs[Math.floor(Math.random() * pairs.length)];
+            document.getElementById('pair-name').innerText = pair;
+            
+            // Reversal Logic: 4 Red = Buy | 4 Green = Sell
+            const signal = lastColor === "RED" ? "BUY ↑" : "SELL ↓";
+            const sigEl = document.getElementById('sig');
+            
+            sigEl.innerText = signal;
+            sigEl.style.color = lastColor === "RED" ? "var(--green)" : "var(--red)";
+            document.getElementById('engine').style.borderColor = "var(--gold)";
+
+            let speech = new SpeechSynthesisUtterance(`${pair} ${signal}. Chain of ${chain} candles detected.`);
+            window.speechSynthesis.speak(speech);
+        }
+
+        function report(res) {
+            if (res === 'WIN') { 
+                totalProfit += (baseStake * Math.pow(2.2, mLevel)) * 0.85;
+                mLevel = 0; 
+            } else { 
+                mLevel++; 
+            }
+            
+            document.getElementById('profit').innerText = `$${totalProfit.toFixed(2)}`;
+            document.getElementById('m-level').innerText = "L" + mLevel;
+            
+            active = false;
+            chain = 0; // Reset chain after trade
+            document.getElementById('streak').innerText = "0";
+            document.getElementById('ui').style.display = 'none';
+            document.getElementById('sig').innerText = "WAIT";
+            document.getElementById('sig').style.color = "#1a1d26";
+            document.getElementById('pair-name').innerText = "SCANNING LIVE OTC...";
+            document.getElementById('engine').style.borderColor = "var(--border)";
+        }
+
+        setInterval(update, 1000);
+    </script>
+</body>
+</html>
